@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Family Care - সিকিউর লাইভ কন্ট্রোল</title>
+    <title>Family Care - মাল্টি-ডিভাইস লাইভ কন্ট্রোল</title>
     <style>
         * {
             box-sizing: border-box;
@@ -42,16 +42,8 @@
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
         }
-        .lock-box h2 {
-            color: #38bdf8;
-            margin-bottom: 6px;
-            font-size: 22px;
-        }
-        .lock-box p {
-            color: #94a3b8;
-            font-size: 13px;
-            margin-bottom: 18px;
-        }
+        .lock-box h2 { color: #38bdf8; margin-bottom: 6px; font-size: 22px; }
+        .lock-box p { color: #94a3b8; font-size: 13px; margin-bottom: 18px; }
         .lock-input {
             width: 100%;
             padding: 13px 14px;
@@ -64,20 +56,13 @@
             text-align: center;
             outline: none;
         }
-        .lock-input:focus {
-            border-color: #38bdf8;
-        }
-        .lock-err {
-            color: #fb7185;
-            font-size: 13px;
-            margin-top: 8px;
-            min-height: 18px;
-        }
+        .lock-input:focus { border-color: #38bdf8; }
+        .lock-err { color: #fb7185; font-size: 13px; margin-top: 8px; min-height: 18px; }
 
         /* মেইন ড্যাশবোর্ড */
         #dashboard {
             width: 100%;
-            max-width: 960px;
+            max-width: 980px;
             display: none;
         }
         .header {
@@ -91,19 +76,10 @@
             padding-bottom: 14px;
             border-bottom: 1px solid #1e293b;
         }
-        .title h1 {
-            color: #38bdf8;
-            font-size: 21px;
-        }
-        .title p {
-            color: #94a3b8;
-            font-size: 12px;
-        }
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .title h1 { color: #38bdf8; font-size: 21px; }
+        .title p { color: #94a3b8; font-size: 12px; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
         .badge {
             padding: 6px 12px;
             border-radius: 999px;
@@ -125,28 +101,130 @@
             color: #fb7185;
             border: 1px solid rgba(251, 113, 133, 0.4);
         }
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-        .badge.online .dot {
-            animation: pulse 1s infinite;
-        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+        .badge.online .dot { animation: pulse 1s infinite; }
         @keyframes pulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.4; transform: scale(1.3); }
         }
+
         .btn-small {
-            padding: 6px 12px;
+            padding: 7px 12px;
             border-radius: 8px;
             border: 1px solid #334155;
             background: #1e293b;
             color: #f8fafc;
             font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
         }
+        .btn-small:hover { border-color: #38bdf8; }
+
+        /* সামারি বার ও সার্চ */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .summary-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+        .summary-card span { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+        .summary-card strong { font-size: 20px; color: #f8fafc; }
+        .summary-card.on strong { color: #00e5a3; }
+        .summary-card.off strong { color: #fb7185; }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #f8fafc;
+            font-size: 14px;
+            margin-bottom: 16px;
+            outline: none;
+        }
+        .search-bar:focus { border-color: #38bdf8; }
+
+        /* ডিভাইস ফাইল গ্রিড */
+        .devices-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 640px) {
+            .devices-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 900px) {
+            .devices-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        .device-file {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .device-file:hover {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+        .device-file-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .device-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .device-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .device-app {
+            font-size: 13px;
+            font-weight: 600;
+            color: #00e5a3;
+            background: rgba(0, 229, 163, 0.1);
+            border: 1px solid rgba(0, 229, 163, 0.25);
+            padding: 6px 10px;
+            border-radius: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .empty-box {
+            background: #1e293b;
+            border: 1px dashed #475569;
+            border-radius: 16px;
+            padding: 36px 20px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+            grid-column: 1 / -1;
+        }
+
+        /* লাইভ ভিউ কন্টেইনার */
         .container {
             display: grid;
             grid-template-columns: 1fr;
@@ -168,16 +246,10 @@
             flex-direction: column;
             align-items: center;
         }
-        .phone-notch {
-            width: 80px;
-            height: 5px;
-            background: #334155;
-            border-radius: 99px;
-            margin-bottom: 8px;
-        }
+        .phone-notch { width: 80px; height: 5px; background: #334155; border-radius: 99px; margin-bottom: 8px; }
         .screen-box {
             width: 100%;
-            min-height: 480px;
+            min-height: 460px;
             background: #020617;
             border-radius: 16px;
             overflow: hidden;
@@ -185,72 +257,19 @@
             align-items: center;
             justify-content: center;
         }
-        #liveScreen {
-            width: 100%;
-            height: auto;
-            display: none;
-            object-fit: contain;
-        }
-        .screen-placeholder {
-            color: #64748b;
-            text-align: center;
-            padding: 20px;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-        .screen-actions {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 10px;
-        }
-        .info-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-        .card {
-            background: #1e293b;
-            border-radius: 16px;
-            padding: 16px;
-            border: 1px solid #334155;
-        }
-        .card-label {
-            color: #94a3b8;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-        }
-        .card-value {
-            font-size: 19px;
-            font-weight: bold;
-            color: #f8fafc;
-        }
-        .highlight-app {
-            color: #00e5a3;
-            font-size: 22px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        .battery-bar {
-            width: 100%;
-            height: 7px;
-            background: #334155;
-            border-radius: 99px;
-            margin-top: 8px;
-            overflow: hidden;
-        }
-        .battery-fill {
-            height: 100%;
-            width: 0%;
-            background: #00e5a3;
-            transition: width 0.3s ease;
-        }
+        #liveScreen { width: 100%; height: auto; display: none; object-fit: contain; }
+        .screen-placeholder { color: #64748b; text-align: center; padding: 20px; font-size: 13px; line-height: 1.6; }
+        .screen-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+        .info-panel { display: flex; flex-direction: column; gap: 14px; }
+        .card { background: #1e293b; border-radius: 16px; padding: 16px; border: 1px solid #334155; }
+        .card-label { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .card-value { font-size: 19px; font-weight: bold; color: #f8fafc; }
+        .highlight-app { color: #00e5a3; font-size: 22px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .battery-bar { width: 100%; height: 7px; background: #334155; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+        .battery-fill { height: 100%; width: 0%; background: #00e5a3; transition: width 0.3s ease; }
+
         .btn {
             width: 100%;
             padding: 12px;
@@ -263,29 +282,20 @@
             color: #ffffff;
             transition: 0.2s;
         }
-        .btn:active {
-            transform: scale(0.98);
-        }
+        .btn:active { transform: scale(0.98); }
         .btn-green { background: #059669; }
         .btn-red { background: #e11d48; }
         .btn-yellow { background: #d97706; }
         .btn-dark { background: #334155; }
-        .cmd-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 8px;
-        }
-        #cmdStatus {
-            margin-top: 8px;
-            font-size: 12px;
-            color: #38bdf8;
-            min-height: 16px;
-        }
+        .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        #cmdStatus { margin-top: 8px; font-size: 12px; color: #38bdf8; min-height: 16px; }
+
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
+    <!-- লক স্ক্রিন -->
     <div id="lockScreen">
         <div class="lock-box">
             <h2>🔒 Family Care</h2>
@@ -296,14 +306,16 @@
         </div>
     </div>
 
+    <!-- মেইন ড্যাশবোর্ড -->
     <div id="dashboard">
         <div class="header">
             <div class="title">
-                <h1>Family Care Live (HD)</h1>
-                <p>সিকিউর রিয়েল-টাইম কন্ট্রোল রুম</p>
+                <h1 id="headerTitle">📁 Family Care ডিভাইস ফাইল</h1>
+                <p id="headerSub">সংযুক্ত সব ফোনের লাইভ তালিকা</p>
             </div>
             <div class="header-right">
-                <div id="statusBadge" class="badge">
+                <button id="backBtn" class="btn-small hidden" onclick="showDeviceList()">← সব ডিভাইস</button>
+                <div id="statusBadge" class="badge hidden">
                     <span class="dot"></span>
                     <span id="statusText">সংযুক্ত হচ্ছে...</span>
                 </div>
@@ -311,67 +323,96 @@
             </div>
         </div>
 
-        <div class="container">
-            <div class="phone-card">
-                <div class="phone-notch"></div>
-                <div class="screen-box" id="screenBox">
-                    <img id="liveScreen" alt="Live Phone Screen" />
-                    <div id="screenPlaceholder" class="screen-placeholder">
-                        HD লাইভ স্ক্রিনের জন্য অপেক্ষা করা হচ্ছে...
-                    </div>
+        <!-- ভিউ ১: ডিভাইস ফাইল লিস্ট -->
+        <div id="deviceListView">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <span>মোট ডিভাইস</span>
+                    <strong id="totalCount">0</strong>
                 </div>
-                <div class="screen-actions">
-                    <button class="btn btn-green" onclick="saveScreenshot()">📸 স্ক্রিনশট সেভ</button>
-                    <button class="btn btn-dark" onclick="toggleFullscreen()">⛶ ফুলস্ক্রিন</button>
+                <div class="summary-card on">
+                    <span>অনলাইন</span>
+                    <strong id="onlineCount">0</strong>
+                </div>
+                <div class="summary-card off">
+                    <span>অফলাইন</span>
+                    <strong id="offlineCount">0</strong>
                 </div>
             </div>
 
-            <div class="info-panel">
-                <div class="card">
-                    <div class="card-label">এই মুহূর্তে চলছে (Live App)</div>
-                    <div id="currentApp" class="card-value highlight-app">লোড হচ্ছে...</div>
+            <input id="searchInput" class="search-bar" type="text" placeholder="🔍 ডিভাইস বা অ্যাপের নাম লিখে খুঁজুন..." oninput="renderDeviceList()" />
+
+            <div id="devicesGrid" class="devices-grid">
+                <div class="empty-box">ডিভাইস তালিকা লোড হচ্ছে...</div>
+            </div>
+        </div>
+
+        <!-- ভিউ ২: সিলেক্ট করা ডিভাইসের লাইভ কন্ট্রোল -->
+        <div id="liveDetailView" class="hidden">
+            <div class="container">
+                <div class="phone-card">
+                    <div class="phone-notch"></div>
+                    <div class="screen-box" id="screenBox">
+                        <img id="liveScreen" alt="Live Phone Screen" />
+                        <div id="screenPlaceholder" class="screen-placeholder">
+                            HD লাইভ স্ক্রিনের জন্য অপেক্ষা করা হচ্ছে...
+                        </div>
+                    </div>
+                    <div class="screen-actions">
+                        <button class="btn btn-green" onclick="saveScreenshot()">📸 স্ক্রিনশট সেভ</button>
+                        <button class="btn btn-dark" onclick="toggleFullscreen()">⛶ ফুলস্ক্রিন</button>
+                    </div>
                 </div>
 
-                <div class="stats-grid">
+                <div class="info-panel">
                     <div class="card">
-                        <div class="card-label">ব্যাটারি চার্জ</div>
-                        <div id="batteryVal" class="card-value">--%</div>
-                        <div class="battery-bar"><div id="batteryFill" class="battery-fill"></div></div>
+                        <div class="card-label">এই মুহূর্তে চলছে (Live App)</div>
+                        <div id="currentApp" class="card-value highlight-app">লোড হচ্ছে...</div>
                     </div>
+
+                    <div class="stats-grid">
+                        <div class="card">
+                            <div class="card-label">ব্যাটারি চার্জ</div>
+                            <div id="batteryVal" class="card-value">--%</div>
+                            <div class="battery-bar"><div id="batteryFill" class="battery-fill"></div></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-label">নেটওয়ার্ক</div>
+                            <div id="networkVal" class="card-value">--</div>
+                        </div>
+                    </div>
+
                     <div class="card">
-                        <div class="card-label">নেটওয়ার্ক</div>
-                        <div id="networkVal" class="card-value">--</div>
+                        <div class="card-label">সর্বশেষ আপডেট</div>
+                        <div id="lastUpdated" class="card-value" style="font-size: 15px; color: #fcd535;">অপেক্ষা করছে...</div>
                     </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-label">সর্বশেষ আপডেট</div>
-                    <div id="lastUpdated" class="card-value" style="font-size: 15px; color: #fcd535;">অপেক্ষা করছে...</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-label">রিমোট কন্ট্রোল (বাচ্চার ফোনের জন্য)</div>
-                    <div class="cmd-grid">
-                        <button class="btn btn-red" onclick="sendCommand('alarm', true)">🔔 অ্যালার্ম বাজান</button>
-                        <button class="btn btn-dark" onclick="sendCommand('alarm', false)">🔕 অ্যালার্ম বন্ধ</button>
-                        <button class="btn btn-yellow" onclick="sendCommand('studyLock', true)">📚 স্টাডি লক ON</button>
-                        <button class="btn btn-green" onclick="sendCommand('studyLock', false)">🔓 স্টাডি লক OFF</button>
+                    <div class="card">
+                        <div class="card-label">রিমোট কন্ট্রোল (বাচ্চার ফোনের জন্য)</div>
+                        <div class="cmd-grid">
+                            <button class="btn btn-red" onclick="sendCommand('alarm', true)">🔔 অ্যালার্ম বাজান</button>
+                            <button class="btn btn-dark" onclick="sendCommand('alarm', false)">🔕 অ্যালার্ম বন্ধ</button>
+                            <button class="btn btn-yellow" onclick="sendCommand('studyLock', true)">📚 স্টাডি লক ON</button>
+                            <button class="btn btn-green" onclick="sendCommand('studyLock', false)">🔓 স্টাডি লক OFF</button>
+                        </div>
+                        <div id="cmdStatus"></div>
                     </div>
-                    <div id="cmdStatus"></div>
-                </div>
 
-                <button id="toggleBtn" class="btn" onclick="toggleLive()">লাইভ দেখা পজ (Pause) করুন</button>
+                    <button id="toggleBtn" class="btn" onclick="toggleLive()">লাইভ দেখা পজ (Pause) করুন</button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         const ACCESS_PASS = "Siam007";
-        const FIREBASE_LIVE_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/live.json";
-        const FIREBASE_CMD_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/command.json";
+        const FIREBASE_BASE = "https://family-care-764eb-default-rtdb.firebaseio.com";
 
+        let allDevices = {};
+        let selectedDeviceId = null;
         let isPaused = false;
         let pollTimer = null;
+        let listTimer = null;
         let lastUpdatedAt = 0;
         let currentScreenData = "";
         let cmdState = { alarm: false, studyLock: false };
@@ -381,10 +422,19 @@
         const passInput = document.getElementById("passInput");
         const lockErr = document.getElementById("lockErr");
 
-        const imgEl = document.getElementById("liveScreen");
-        const placeholderEl = document.getElementById("screenPlaceholder");
+        const headerTitle = document.getElementById("headerTitle");
+        const headerSub = document.getElementById("headerSub");
+        const backBtn = document.getElementById("backBtn");
         const statusBadge = document.getElementById("statusBadge");
         const statusText = document.getElementById("statusText");
+
+        const deviceListView = document.getElementById("deviceListView");
+        const liveDetailView = document.getElementById("liveDetailView");
+        const devicesGrid = document.getElementById("devicesGrid");
+        const searchInput = document.getElementById("searchInput");
+
+        const imgEl = document.getElementById("liveScreen");
+        const placeholderEl = document.getElementById("screenPlaceholder");
         const currentAppEl = document.getElementById("currentApp");
         const batteryEl = document.getElementById("batteryVal");
         const batteryFill = document.getElementById("batteryFill");
@@ -399,7 +449,7 @@
                 lockScreen.style.display = "none";
                 dashboard.style.display = "block";
                 lockErr.textContent = "";
-                startStream();
+                showDeviceList();
             } else {
                 lockErr.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
             }
@@ -408,6 +458,7 @@
         function lockDashboard() {
             sessionStorage.removeItem("fc_auth");
             if (pollTimer) clearInterval(pollTimer);
+            if (listTimer) clearInterval(listTimer);
             passInput.value = "";
             dashboard.style.display = "none";
             lockScreen.style.display = "flex";
@@ -416,6 +467,147 @@
         passInput.addEventListener("keydown", function (e) {
             if (e.key === "Enter") unlockDashboard();
         });
+
+        function isDeviceOnline(updatedAt) {
+            if (!updatedAt) return false;
+            return (Date.now() - updatedAt) <= 15000;
+        }
+
+        async function fetchAllDevices() {
+            const combined = {};
+            try {
+                // ১. নতুন মাল্টি-ডিভাইস ডেটা (/devices.json)
+                const resDev = await fetch(FIREBASE_BASE + "/devices.json?t=" + Date.now());
+                const devData = await resDev.json();
+                if (devData && typeof devData === "object") {
+                    for (const id of Object.keys(devData)) {
+                        const d = devData[id];
+                        if (d && (d.live || d.app || d.updatedAt)) {
+                            const live = d.live || d;
+                            combined[id] = {
+                                id: id,
+                                name: d.name || live.deviceName || ("ডিভাইস (" + id + ")"),
+                                liveUrl: FIREBASE_BASE + "/devices/" + encodeURIComponent(id) + "/live.json",
+                                cmdUrl: FIREBASE_BASE + "/devices/" + encodeURIComponent(id) + "/command.json",
+                                data: live
+                            };
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                // ২. পুরোনো সিঙ্গল-ডিভাইস ডেটা (/live.json) ব্যাকআপ সাপোর্ট
+                const resLive = await fetch(FIREBASE_BASE + "/live.json?t=" + Date.now());
+                const liveData = await resLive.json();
+                if (liveData && typeof liveData === "object") {
+                    combined["default_device"] = {
+                        id: "default_device",
+                        name: liveData.deviceName || "প্রধান ফোন (Default)",
+                        liveUrl: FIREBASE_BASE + "/live.json",
+                        cmdUrl: FIREBASE_BASE + "/command.json",
+                        data: liveData
+                    };
+                }
+            } catch (e) {}
+
+            allDevices = combined;
+            renderDeviceList();
+        }
+
+        function renderDeviceList() {
+            const q = (searchInput.value || "").trim().toLowerCase();
+            const keys = Object.keys(allDevices);
+            let online = 0, offline = 0;
+
+            keys.forEach(id => {
+                const d = allDevices[id].data || {};
+                if (isDeviceOnline(d.updatedAt)) online++;
+                else offline++;
+            });
+
+            document.getElementById("totalCount").textContent = keys.length;
+            document.getElementById("onlineCount").textContent = online;
+            document.getElementById("offlineCount").textContent = offline;
+
+            const filtered = keys.filter(id => {
+                const dev = allDevices[id];
+                const app = (dev.data && dev.data.app) ? dev.data.app.toLowerCase() : "";
+                return dev.name.toLowerCase().includes(q) || id.toLowerCase().includes(q) || app.includes(q);
+            });
+
+            if (!filtered.length) {
+                devicesGrid.innerHTML = `<div class="empty-box">কোনো সংযুক্ত ডিভাইস পাওয়া যায়নি।<br/>যে ফোনে পারমিশন অন করা হবে, সেটি এখানে ফাইল আকারে দেখাবে।</div>`;
+                return;
+            }
+
+            devicesGrid.innerHTML = filtered.map(id => {
+                const dev = allDevices[id];
+                const d = dev.data || {};
+                const on = isDeviceOnline(d.updatedAt);
+                const bat = (d.battery ?? "--") + "% " + (d.charging ? "⚡" : "");
+                const net = d.network || "অজানা";
+                const app = d.app || "অজানা অ্যাপ";
+                const badgeCls = on ? "badge online" : "badge offline";
+                const badgeTxt = on ? "LIVE" : "অফলাইন";
+
+                return `
+                    <div class="device-file" onclick="openDevice('${id}')">
+                        <div class="device-file-top">
+                            <div class="device-name">📱 ${escapeHtml(dev.name)}</div>
+                            <span class="${badgeCls}"><span class="dot"></span>${badgeTxt}</span>
+                        </div>
+                        <div class="device-app">▶ ${escapeHtml(app)}</div>
+                        <div class="device-meta">
+                            <span>🔋 ${escapeHtml(bat)}</span>
+                            <span>📶 ${escapeHtml(net)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function escapeHtml(s) {
+            return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function showDeviceList() {
+            selectedDeviceId = null;
+            isPaused = false;
+            if (pollTimer) clearInterval(pollTimer);
+            deviceListView.classList.remove("hidden");
+            liveDetailView.classList.add("hidden");
+            backBtn.classList.add("hidden");
+            statusBadge.classList.add("hidden");
+            headerTitle.textContent = "📁 Family Care ডিভাইস ফাইল";
+            headerSub.textContent = "সংযুক্ত সব ফোনের লাইভ তালিকা";
+
+            fetchAllDevices();
+            if (listTimer) clearInterval(listTimer);
+            listTimer = setInterval(fetchAllDevices, 4000);
+        }
+
+        function openDevice(id) {
+            if (!allDevices[id]) return;
+            selectedDeviceId = id;
+            currentScreenData = "";
+            isPaused = false;
+            if (listTimer) clearInterval(listTimer);
+
+            deviceListView.classList.add("hidden");
+            liveDetailView.classList.remove("hidden");
+            backBtn.classList.remove("hidden");
+            statusBadge.classList.remove("hidden");
+            toggleBtn.textContent = "লাইভ দেখা পজ (Pause) করুন";
+            toggleBtn.classList.remove("btn-dark");
+            cmdStatus.textContent = "";
+
+            headerTitle.textContent = "📱 " + allDevices[id].name;
+            headerSub.textContent = "সিকিউর রিয়েল-টাইম কন্ট্রোল রুম";
+
+            renderData(allDevices[id].data);
+            startStream();
+        }
 
         function renderData(data) {
             if (!data) {
@@ -451,7 +643,7 @@
         }
 
         function updateTimeStatus() {
-            if (!lastUpdatedAt) return;
+            if (!selectedDeviceId || !lastUpdatedAt) return;
             const diffSec = Math.max(0, Math.floor((Date.now() - lastUpdatedAt) / 1000));
             if (diffSec <= 12) {
                 statusBadge.className = "badge online";
@@ -465,10 +657,11 @@
         }
 
         async function fetchLiveNow() {
-            if (isPaused) return;
+            if (isPaused || !selectedDeviceId || !allDevices[selectedDeviceId]) return;
             try {
-                const res = await fetch(FIREBASE_LIVE_URL + "?t=" + Date.now());
+                const res = await fetch(allDevices[selectedDeviceId].liveUrl + "?t=" + Date.now());
                 const data = await res.json();
+                allDevices[selectedDeviceId].data = data;
                 renderData(data);
             } catch (err) {
                 statusBadge.className = "badge offline";
@@ -520,10 +713,11 @@
         }
 
         async function sendCommand(key, val) {
+            if (!selectedDeviceId || !allDevices[selectedDeviceId]) return;
             cmdState[key] = val;
             cmdState.updatedAt = Date.now();
             try {
-                await fetch(FIREBASE_CMD_URL, {
+                await fetch(allDevices[selectedDeviceId].cmdUrl, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(cmdState)
@@ -537,7 +731,7 @@
         if (sessionStorage.getItem("fc_auth") === "1") {
             lockScreen.style.display = "none";
             dashboard.style.display = "block";
-            startStream();
+            showDeviceList();
         }
         setInterval(updateTimeStatus, 1000);
     </script>
