@@ -286,7 +286,6 @@
 </head>
 <body>
 
-    <!-- পাসওয়ার্ড লক স্ক্রিন -->
     <div id="lockScreen">
         <div class="lock-box">
             <h2>🔒 Family Care</h2>
@@ -297,7 +296,6 @@
         </div>
     </div>
 
-    <!-- মেইন ড্যাশবোর্ড -->
     <div id="dashboard">
         <div class="header">
             <div class="title">
@@ -314,7 +312,6 @@
         </div>
 
         <div class="container">
-            <!-- বাম পাশ: লাইভ স্ক্রিন + স্ক্রিনশট বাটন -->
             <div class="phone-card">
                 <div class="phone-notch"></div>
                 <div class="screen-box" id="screenBox">
@@ -329,7 +326,6 @@
                 </div>
             </div>
 
-            <!-- ডান পাশ: তথ্য ও রিমোট কন্ট্রোল -->
             <div class="info-panel">
                 <div class="card">
                     <div class="card-label">এই মুহূর্তে চলছে (Live App)</div>
@@ -353,7 +349,6 @@
                     <div id="lastUpdated" class="card-value" style="font-size: 15px; color: #fcd535;">অপেক্ষা করছে...</div>
                 </div>
 
-                <!-- রিমোট কন্ট্রোল প্যানেল -->
                 <div class="card">
                     <div class="card-label">রিমোট কন্ট্রোল (বাচ্চার ফোনের জন্য)</div>
                     <div class="cmd-grid">
@@ -376,7 +371,7 @@
         const FIREBASE_CMD_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/command.json";
 
         let isPaused = false;
-        let evtSource = null;
+        let pollTimer = null;
         let lastUpdatedAt = 0;
         let currentScreenData = "";
         let cmdState = { alarm: false, studyLock: false };
@@ -412,7 +407,7 @@
 
         function lockDashboard() {
             sessionStorage.removeItem("fc_auth");
-            if (evtSource) evtSource.close();
+            if (pollTimer) clearInterval(pollTimer);
             passInput.value = "";
             dashboard.style.display = "none";
             lockScreen.style.display = "flex";
@@ -439,8 +434,10 @@
             networkEl.textContent = data.network || "অজানা";
 
             if (data.screenOn && data.screen && data.screen.startsWith("data:image")) {
-                currentScreenData = data.screen;
-                imgEl.src = data.screen;
+                if (data.screen !== currentScreenData) {
+                    currentScreenData = data.screen;
+                    imgEl.src = data.screen;
+                }
                 imgEl.style.display = "block";
                 placeholderEl.style.display = "none";
             } else {
@@ -467,32 +464,28 @@
             lastUpdatedEl.textContent = d.toLocaleTimeString("bn-BD") + " (" + diffSec + " সেকেন্ড আগে)";
         }
 
+        async function fetchLiveNow() {
+            if (isPaused) return;
+            try {
+                const res = await fetch(FIREBASE_LIVE_URL + "?t=" + Date.now());
+                const data = await res.json();
+                renderData(data);
+            } catch (err) {
+                statusBadge.className = "badge offline";
+                statusText.textContent = "কানেকশন এরর";
+            }
+        }
+
         function startStream() {
-            if (evtSource) evtSource.close();
-            evtSource = new EventSource(FIREBASE_URL);
-
-            evtSource.addEventListener("put", function (e) {
-                if (isPaused) return;
-                try {
-                    const parsed = JSON.parse(e.data);
-                    if (parsed.path === "/" && parsed.data) {
-                        renderData(parsed.data);
-                    }
-                } catch (err) {}
-            });
-
-            evtSource.onerror = function () {
-                if (!isPaused) {
-                    statusBadge.className = "badge offline";
-                    statusText.textContent = "পুনরায় যুক্ত হচ্ছে...";
-                }
-            };
+            if (pollTimer) clearInterval(pollTimer);
+            fetchLiveNow();
+            pollTimer = setInterval(fetchLiveNow, 1200);
         }
 
         function toggleLive() {
             isPaused = !isPaused;
             if (isPaused) {
-                if (evtSource) evtSource.close();
+                if (pollTimer) clearInterval(pollTimer);
                 toggleBtn.textContent = "লাইভ দেখা আবার চালু (Resume) করুন";
                 toggleBtn.classList.add("btn-dark");
                 statusBadge.className = "badge";
