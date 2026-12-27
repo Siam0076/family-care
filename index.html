@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Family Care - HD লাইভ মনিটর</title>
+    <title>Family Care - সিকিউর লাইভ কন্ট্রোল</title>
     <style>
         * {
             box-sizing: border-box;
@@ -15,40 +15,105 @@
             background: #0b1120;
             color: #f8fafc;
             min-height: 100vh;
-            padding: 20px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
+
+        /* লক স্ক্রিন */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background: #0b1120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .lock-box {
+            width: 100%;
+            max-width: 360px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        .lock-box h2 {
+            color: #38bdf8;
+            margin-bottom: 6px;
+            font-size: 22px;
+        }
+        .lock-box p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+        .lock-input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 12px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 15px;
+            margin-bottom: 12px;
+            text-align: center;
+            outline: none;
+        }
+        .lock-input:focus {
+            border-color: #38bdf8;
+        }
+        .lock-err {
+            color: #fb7185;
+            font-size: 13px;
+            margin-top: 8px;
+            min-height: 18px;
+        }
+
+        /* মেইন ড্যাশবোর্ড */
+        #dashboard {
+            width: 100%;
+            max-width: 960px;
+            display: none;
+        }
         .header {
             width: 100%;
-            max-width: 900px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
             padding-bottom: 14px;
             border-bottom: 1px solid #1e293b;
         }
         .title h1 {
             color: #38bdf8;
-            font-size: 22px;
+            font-size: 21px;
         }
         .title p {
             color: #94a3b8;
-            font-size: 13px;
-            margin-top: 2px;
+            font-size: 12px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .badge {
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
             background: #1e293b;
             color: #94a3b8;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
         .badge.online {
             background: rgba(0, 229, 163, 0.15);
@@ -61,8 +126,8 @@
             border: 1px solid rgba(251, 113, 133, 0.4);
         }
         .dot {
-            width: 9px;
-            height: 9px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: currentColor;
         }
@@ -73,46 +138,52 @@
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.4; transform: scale(1.3); }
         }
+        .btn-small {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #f8fafc;
+            font-size: 12px;
+            cursor: pointer;
+        }
         .container {
-            width: 100%;
-            max-width: 900px;
             display: grid;
             grid-template-columns: 1fr;
-            gap: 20px;
+            gap: 18px;
         }
-        @media (min-width: 720px) {
+        @media (min-width: 760px) {
             .container {
-                grid-template-columns: 360px 1fr;
+                grid-template-columns: 370px 1fr;
                 align-items: start;
             }
         }
         .phone-card {
             background: #111827;
             border: 4px solid #334155;
-            border-radius: 28px;
-            padding: 12px;
+            border-radius: 26px;
+            padding: 10px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
             align-items: center;
         }
         .phone-notch {
-            width: 90px;
-            height: 6px;
+            width: 80px;
+            height: 5px;
             background: #334155;
             border-radius: 99px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .screen-box {
             width: 100%;
-            min-height: 520px;
+            min-height: 480px;
             background: #020617;
-            border-radius: 18px;
+            border-radius: 16px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
         }
         #liveScreen {
             width: 100%;
@@ -124,8 +195,15 @@
             color: #64748b;
             text-align: center;
             padding: 20px;
-            font-size: 14px;
+            font-size: 13px;
             line-height: 1.6;
+        }
+        .screen-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
         }
         .info-panel {
             display: flex;
@@ -135,113 +213,178 @@
         .card {
             background: #1e293b;
             border-radius: 16px;
-            padding: 18px;
+            padding: 16px;
             border: 1px solid #334155;
         }
         .card-label {
             color: #94a3b8;
-            font-size: 12px;
+            font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 6px;
         }
         .card-value {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: bold;
             color: #f8fafc;
         }
         .highlight-app {
             color: #00e5a3;
-            font-size: 24px;
+            font-size: 22px;
         }
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            gap: 12px;
+        }
+        .battery-bar {
+            width: 100%;
+            height: 7px;
+            background: #334155;
+            border-radius: 99px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .battery-fill {
+            height: 100%;
+            width: 0%;
+            background: #00e5a3;
+            transition: width 0.3s ease;
         }
         .btn {
             width: 100%;
-            padding: 14px;
+            padding: 12px;
             border: none;
-            border-radius: 12px;
-            font-size: 15px;
+            border-radius: 10px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
             background: #0284c7;
             color: #ffffff;
             transition: 0.2s;
         }
-        .btn:hover {
-            background: #0369a1;
+        .btn:active {
+            transform: scale(0.98);
         }
-        .btn.paused {
-            background: #475569;
+        .btn-green { background: #059669; }
+        .btn-red { background: #e11d48; }
+        .btn-yellow { background: #d97706; }
+        .btn-dark { background: #334155; }
+        .cmd-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
         }
-        .footer-note {
-            color: #64748b;
+        #cmdStatus {
+            margin-top: 8px;
             font-size: 12px;
-            text-align: center;
-            margin-top: 6px;
+            color: #38bdf8;
+            min-height: 16px;
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="title">
-            <h1>Family Care Live (HD)</h1>
-            <p>ইনস্ট্যান্ট রিয়েল-টাইম স্ট্রিমিং</p>
-        </div>
-        <div id="statusBadge" class="badge">
-            <span class="dot"></span>
-            <span id="statusText">সংযুক্ত হচ্ছে...</span>
+    <!-- পাসওয়ার্ড লক স্ক্রিন -->
+    <div id="lockScreen">
+        <div class="lock-box">
+            <h2>🔒 Family Care</h2>
+            <p>লাইভ ড্যাশবোর্ড দেখতে পাসওয়ার্ড দিন</p>
+            <input id="passInput" class="lock-input" type="password" placeholder="পাসওয়ার্ড লিখুন" />
+            <button class="btn" onclick="unlockDashboard()">আনলক করুন</button>
+            <div id="lockErr" class="lock-err"></div>
         </div>
     </div>
 
-    <div class="container">
-        <div class="phone-card">
-            <div class="phone-notch"></div>
-            <div class="screen-box">
-                <img id="liveScreen" alt="Live Phone Screen" />
-                <div id="screenPlaceholder" class="screen-placeholder">
-                    HD লাইভ স্ক্রিনের জন্য অপেক্ষা করা হচ্ছে...
+    <!-- মেইন ড্যাশবোর্ড -->
+    <div id="dashboard">
+        <div class="header">
+            <div class="title">
+                <h1>Family Care Live (HD)</h1>
+                <p>সিকিউর রিয়েল-টাইম কন্ট্রোল রুম</p>
+            </div>
+            <div class="header-right">
+                <div id="statusBadge" class="badge">
+                    <span class="dot"></span>
+                    <span id="statusText">সংযুক্ত হচ্ছে...</span>
                 </div>
+                <button class="btn-small" onclick="lockDashboard()">🔒 লক</button>
             </div>
         </div>
 
-        <div class="info-panel">
-            <div class="card">
-                <div class="card-label">এই মুহূর্তে চলছে (Live App)</div>
-                <div id="currentApp" class="card-value highlight-app">লোড হচ্ছে...</div>
-            </div>
-
-            <div class="stats-grid">
-                <div class="card">
-                    <div class="card-label">ব্যাটারি চার্জ</div>
-                    <div id="batteryVal" class="card-value">--%</div>
+        <div class="container">
+            <!-- বাম পাশ: লাইভ স্ক্রিন + স্ক্রিনশট বাটন -->
+            <div class="phone-card">
+                <div class="phone-notch"></div>
+                <div class="screen-box" id="screenBox">
+                    <img id="liveScreen" alt="Live Phone Screen" />
+                    <div id="screenPlaceholder" class="screen-placeholder">
+                        HD লাইভ স্ক্রিনের জন্য অপেক্ষা করা হচ্ছে...
+                    </div>
                 </div>
-                <div class="card">
-                    <div class="card-label">নেটওয়ার্ক</div>
-                    <div id="networkVal" class="card-value">--</div>
+                <div class="screen-actions">
+                    <button class="btn btn-green" onclick="saveScreenshot()">📸 স্ক্রিনশট সেভ</button>
+                    <button class="btn btn-dark" onclick="toggleFullscreen()">⛶ ফুলস্ক্রিন</button>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-label">সর্বশেষ আপডেট</div>
-                <div id="lastUpdated" class="card-value" style="font-size: 16px; color: #fcd535;">অপেক্ষা করছে...</div>
-            </div>
+            <!-- ডান পাশ: তথ্য ও রিমোট কন্ট্রোল -->
+            <div class="info-panel">
+                <div class="card">
+                    <div class="card-label">এই মুহূর্তে চলছে (Live App)</div>
+                    <div id="currentApp" class="card-value highlight-app">লোড হচ্ছে...</div>
+                </div>
 
-            <button id="toggleBtn" class="btn" onclick="toggleLive()">লাইভ দেখা পজ (Pause) করুন</button>
-            <div class="footer-note">ইনস্ট্যান্ট পুশ স্ট্রিমিং চালু আছে (০ সেকেন্ড বিলম্ব)</div>
+                <div class="stats-grid">
+                    <div class="card">
+                        <div class="card-label">ব্যাটারি চার্জ</div>
+                        <div id="batteryVal" class="card-value">--%</div>
+                        <div class="battery-bar"><div id="batteryFill" class="battery-fill"></div></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">নেটওয়ার্ক</div>
+                        <div id="networkVal" class="card-value">--</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">সর্বশেষ আপডেট</div>
+                    <div id="lastUpdated" class="card-value" style="font-size: 15px; color: #fcd535;">অপেক্ষা করছে...</div>
+                </div>
+
+                <!-- রিমোট কন্ট্রোল প্যানেল -->
+                <div class="card">
+                    <div class="card-label">রিমোট কন্ট্রোল (বাচ্চার ফোনের জন্য)</div>
+                    <div class="cmd-grid">
+                        <button class="btn btn-red" onclick="sendCommand('alarm', true)">🔔 অ্যালার্ম বাজান</button>
+                        <button class="btn btn-dark" onclick="sendCommand('alarm', false)">🔕 অ্যালার্ম বন্ধ</button>
+                        <button class="btn btn-yellow" onclick="sendCommand('studyLock', true)">📚 স্টাডি লক ON</button>
+                        <button class="btn btn-green" onclick="sendCommand('studyLock', false)">🔓 স্টাডি লক OFF</button>
+                    </div>
+                    <div id="cmdStatus"></div>
+                </div>
+
+                <button id="toggleBtn" class="btn" onclick="toggleLive()">লাইভ দেখা পজ (Pause) করুন</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const FIREBASE_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/live.json";
+        const ACCESS_PASS = "Siam007";
+        const FIREBASE_LIVE_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/live.json";
+        const FIREBASE_CMD_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/command.json";
 
         let isPaused = false;
         let evtSource = null;
         let lastUpdatedAt = 0;
+        let currentScreenData = "";
+        let cmdState = { alarm: false, studyLock: false };
+
+        const lockScreen = document.getElementById("lockScreen");
+        const dashboard = document.getElementById("dashboard");
+        const passInput = document.getElementById("passInput");
+        const lockErr = document.getElementById("lockErr");
 
         const imgEl = document.getElementById("liveScreen");
         const placeholderEl = document.getElementById("screenPlaceholder");
@@ -249,9 +392,35 @@
         const statusText = document.getElementById("statusText");
         const currentAppEl = document.getElementById("currentApp");
         const batteryEl = document.getElementById("batteryVal");
+        const batteryFill = document.getElementById("batteryFill");
         const networkEl = document.getElementById("networkVal");
         const lastUpdatedEl = document.getElementById("lastUpdated");
         const toggleBtn = document.getElementById("toggleBtn");
+        const cmdStatus = document.getElementById("cmdStatus");
+
+        function unlockDashboard() {
+            if (passInput.value === ACCESS_PASS) {
+                sessionStorage.setItem("fc_auth", "1");
+                lockScreen.style.display = "none";
+                dashboard.style.display = "block";
+                lockErr.textContent = "";
+                startStream();
+            } else {
+                lockErr.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+            }
+        }
+
+        function lockDashboard() {
+            sessionStorage.removeItem("fc_auth");
+            if (evtSource) evtSource.close();
+            passInput.value = "";
+            dashboard.style.display = "none";
+            lockScreen.style.display = "flex";
+        }
+
+        passInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") unlockDashboard();
+        });
 
         function renderData(data) {
             if (!data) {
@@ -259,13 +428,18 @@
                 statusText.textContent = "কোনো ডেটা নেই";
                 return;
             }
-
             lastUpdatedAt = data.updatedAt || Date.now();
             currentAppEl.textContent = data.app || "অজানা";
+
+            const bat = typeof data.battery === "number" ? data.battery : 0;
             batteryEl.textContent = (data.battery ?? "--") + "% " + (data.charging ? "⚡" : "");
+            batteryFill.style.width = Math.max(0, Math.min(100, bat)) + "%";
+            batteryFill.style.background = bat < 20 ? "#fb7185" : bat < 50 ? "#fcd535" : "#00e5a3";
+
             networkEl.textContent = data.network || "অজানা";
 
             if (data.screenOn && data.screen && data.screen.startsWith("data:image")) {
+                currentScreenData = data.screen;
                 imgEl.src = data.screen;
                 imgEl.style.display = "block";
                 placeholderEl.style.display = "none";
@@ -276,14 +450,12 @@
                     ? "ফোনের স্ক্রিন এখন বন্ধ (Locked) আছে।"
                     : "স্ক্রিন লোড হচ্ছে...";
             }
-
             updateTimeStatus();
         }
 
         function updateTimeStatus() {
             if (!lastUpdatedAt) return;
             const diffSec = Math.max(0, Math.floor((Date.now() - lastUpdatedAt) / 1000));
-
             if (diffSec <= 12) {
                 statusBadge.className = "badge online";
                 statusText.textContent = "LIVE HD";
@@ -291,15 +463,12 @@
                 statusBadge.className = "badge offline";
                 statusText.textContent = "অফলাইন (" + diffSec + " সে. আগে)";
             }
-
             const d = new Date(lastUpdatedAt);
             lastUpdatedEl.textContent = d.toLocaleTimeString("bn-BD") + " (" + diffSec + " সেকেন্ড আগে)";
         }
 
         function startStream() {
-            if (evtSource) {
-                evtSource.close();
-            }
+            if (evtSource) evtSource.close();
             evtSource = new EventSource(FIREBASE_URL);
 
             evtSource.addEventListener("put", function (e) {
@@ -309,8 +478,7 @@
                     if (parsed.path === "/" && parsed.data) {
                         renderData(parsed.data);
                     }
-                } catch (err) {
-                }
+                } catch (err) {}
             });
 
             evtSource.onerror = function () {
@@ -326,17 +494,58 @@
             if (isPaused) {
                 if (evtSource) evtSource.close();
                 toggleBtn.textContent = "লাইভ দেখা আবার চালু (Resume) করুন";
-                toggleBtn.classList.add("paused");
+                toggleBtn.classList.add("btn-dark");
                 statusBadge.className = "badge";
                 statusText.textContent = "PAUSED";
             } else {
                 toggleBtn.textContent = "লাইভ দেখা পজ (Pause) করুন";
-                toggleBtn.classList.remove("paused");
+                toggleBtn.classList.remove("btn-dark");
                 startStream();
             }
         }
 
-        startStream();
+        function saveScreenshot() {
+            if (!currentScreenData) {
+                alert("এখনো কোনো লাইভ স্ক্রিন লোড হয়নি!");
+                return;
+            }
+            const a = document.createElement("a");
+            a.href = currentScreenData;
+            a.download = "FamilyCare_" + new Date().toISOString().replace(/[:.]/g, "-") + ".jpg";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function toggleFullscreen() {
+            const box = document.getElementById("screenBox");
+            if (!document.fullscreenElement) {
+                if (box.requestFullscreen) box.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        async function sendCommand(key, val) {
+            cmdState[key] = val;
+            cmdState.updatedAt = Date.now();
+            try {
+                await fetch(FIREBASE_CMD_URL, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(cmdState)
+                });
+                cmdStatus.textContent = "কমান্ড পাঠানো হয়েছে ✓ (" + key + ": " + (val ? "ON" : "OFF") + ")";
+            } catch (e) {
+                cmdStatus.textContent = "কমান্ড পাঠানো যায়নি!";
+            }
+        }
+
+        if (sessionStorage.getItem("fc_auth") === "1") {
+            lockScreen.style.display = "none";
+            dashboard.style.display = "block";
+            startStream();
+        }
         setInterval(updateTimeStatus, 1000);
     </script>
 </body>
