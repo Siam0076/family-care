@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Family Care - লাইভ মনিটর</title>
+    <title>Family Care - HD লাইভ মনিটর</title>
     <style>
         * {
             box-sizing: border-box;
@@ -67,7 +67,7 @@
             background: currentColor;
         }
         .badge.online .dot {
-            animation: pulse 1.2s infinite;
+            animation: pulse 1s infinite;
         }
         @keyframes pulse {
             0%, 100% { opacity: 1; transform: scale(1); }
@@ -189,8 +189,8 @@
 
     <div class="header">
         <div class="title">
-            <h1>Family Care Live</h1>
-            <p>রিয়েল-টাইম ফোন স্ক্রিন মনিটর</p>
+            <h1>Family Care Live (HD)</h1>
+            <p>ইনস্ট্যান্ট রিয়েল-টাইম স্ট্রিমিং</p>
         </div>
         <div id="statusBadge" class="badge">
             <span class="dot"></span>
@@ -199,19 +199,16 @@
     </div>
 
     <div class="container">
-        <!-- বাম পাশ: ফোনের লাইভ স্ক্রিন -->
         <div class="phone-card">
             <div class="phone-notch"></div>
             <div class="screen-box">
                 <img id="liveScreen" alt="Live Phone Screen" />
                 <div id="screenPlaceholder" class="screen-placeholder">
-                    লাইভ স্ক্রিনের জন্য অপেক্ষা করা হচ্ছে...<br />
-                    বাচ্চার ফোনে স্ক্রিন অন থাকলে এখানে সরাসরি দেখা যাবে।
+                    HD লাইভ স্ক্রিনের জন্য অপেক্ষা করা হচ্ছে...
                 </div>
             </div>
         </div>
 
-        <!-- ডান পাশ: লাইভ ডিভাইস তথ্য -->
         <div class="info-panel">
             <div class="card">
                 <div class="card-label">এই মুহূর্তে চলছে (Live App)</div>
@@ -235,7 +232,7 @@
             </div>
 
             <button id="toggleBtn" class="btn" onclick="toggleLive()">লাইভ দেখা পজ (Pause) করুন</button>
-            <div class="footer-note">প্রতি ১.৫ সেকেন্ড পরপর অটোমেটিক আপডেট হচ্ছে</div>
+            <div class="footer-note">ইনস্ট্যান্ট পুশ স্ট্রিমিং চালু আছে (০ সেকেন্ড বিলম্ব)</div>
         </div>
     </div>
 
@@ -243,7 +240,8 @@
         const FIREBASE_URL = "https://family-care-764eb-default-rtdb.firebaseio.com/live.json";
 
         let isPaused = false;
-        let lastScreenData = "";
+        let evtSource = null;
+        let lastUpdatedAt = 0;
 
         const imgEl = document.getElementById("liveScreen");
         const placeholderEl = document.getElementById("screenPlaceholder");
@@ -255,76 +253,91 @@
         const lastUpdatedEl = document.getElementById("lastUpdated");
         const toggleBtn = document.getElementById("toggleBtn");
 
+        function renderData(data) {
+            if (!data) {
+                statusBadge.className = "badge offline";
+                statusText.textContent = "কোনো ডেটা নেই";
+                return;
+            }
+
+            lastUpdatedAt = data.updatedAt || Date.now();
+            currentAppEl.textContent = data.app || "অজানা";
+            batteryEl.textContent = (data.battery ?? "--") + "% " + (data.charging ? "⚡" : "");
+            networkEl.textContent = data.network || "অজানা";
+
+            if (data.screenOn && data.screen && data.screen.startsWith("data:image")) {
+                imgEl.src = data.screen;
+                imgEl.style.display = "block";
+                placeholderEl.style.display = "none";
+            } else {
+                imgEl.style.display = "none";
+                placeholderEl.style.display = "block";
+                placeholderEl.innerHTML = data.screenOn === false
+                    ? "ফোনের স্ক্রিন এখন বন্ধ (Locked) আছে।"
+                    : "স্ক্রিন লোড হচ্ছে...";
+            }
+
+            updateTimeStatus();
+        }
+
+        function updateTimeStatus() {
+            if (!lastUpdatedAt) return;
+            const diffSec = Math.max(0, Math.floor((Date.now() - lastUpdatedAt) / 1000));
+
+            if (diffSec <= 12) {
+                statusBadge.className = "badge online";
+                statusText.textContent = "LIVE HD";
+            } else {
+                statusBadge.className = "badge offline";
+                statusText.textContent = "অফলাইন (" + diffSec + " সে. আগে)";
+            }
+
+            const d = new Date(lastUpdatedAt);
+            lastUpdatedEl.textContent = d.toLocaleTimeString("bn-BD") + " (" + diffSec + " সেকেন্ড আগে)";
+        }
+
+        function startStream() {
+            if (evtSource) {
+                evtSource.close();
+            }
+            evtSource = new EventSource(FIREBASE_URL);
+
+            evtSource.addEventListener("put", function (e) {
+                if (isPaused) return;
+                try {
+                    const parsed = JSON.parse(e.data);
+                    if (parsed.path === "/" && parsed.data) {
+                        renderData(parsed.data);
+                    }
+                } catch (err) {
+                }
+            });
+
+            evtSource.onerror = function () {
+                if (!isPaused) {
+                    statusBadge.className = "badge offline";
+                    statusText.textContent = "পুনরায় যুক্ত হচ্ছে...";
+                }
+            };
+        }
+
         function toggleLive() {
             isPaused = !isPaused;
             if (isPaused) {
+                if (evtSource) evtSource.close();
                 toggleBtn.textContent = "লাইভ দেখা আবার চালু (Resume) করুন";
                 toggleBtn.classList.add("paused");
+                statusBadge.className = "badge";
+                statusText.textContent = "PAUSED";
             } else {
                 toggleBtn.textContent = "লাইভ দেখা পজ (Pause) করুন";
                 toggleBtn.classList.remove("paused");
-                fetchLive();
+                startStream();
             }
         }
 
-        async function fetchLive() {
-            if (isPaused) return;
-
-            try {
-                const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
-                const data = await res.json();
-
-                if (!data) {
-                    statusBadge.className = "badge offline";
-                    statusText.textContent = "কোনো ডেটা নেই";
-                    return;
-                }
-
-                // অনলাইন / অফলাইন স্ট্যাটাস (১৫ সেকেন্ডের মধ্যে আপডেট এলে ONLINE)
-                const diffSec = Math.floor((Date.now() - (data.updatedAt || 0)) / 1000);
-                if (diffSec <= 15) {
-                    statusBadge.className = "badge online";
-                    statusText.textContent = "ONLINE";
-                } else {
-                    statusBadge.className = "badge offline";
-                    statusText.textContent = "অফলাইন (" + diffSec + " সে. আগে)";
-                }
-
-                // অ্যাপ, ব্যাটারি ও নেটওয়ার্ক
-                currentAppEl.textContent = data.app || "অজানা";
-                batteryEl.textContent = (data.battery ?? "--") + "% " + (data.charging ? "⚡" : "");
-                networkEl.textContent = data.network || "অজানা";
-
-                if (data.updatedAt) {
-                    const d = new Date(data.updatedAt);
-                    lastUpdatedEl.textContent = d.toLocaleTimeString("bn-BD") + " (" + diffSec + " সেকেন্ড আগে)";
-                }
-
-                // লাইভ স্ক্রিন দেখানো
-                if (data.screenOn && data.screen && data.screen.startsWith("data:image")) {
-                    if (data.screen !== lastScreenData) {
-                        imgEl.src = data.screen;
-                        lastScreenData = data.screen;
-                    }
-                    imgEl.style.display = "block";
-                    placeholderEl.style.display = "none";
-                } else {
-                    imgEl.style.display = "none";
-                    placeholderEl.style.display = "block";
-                    placeholderEl.innerHTML = data.screenOn === false
-                        ? "ফোনের স্ক্রিন এখন বন্ধ (Locked) আছে।"
-                        : "স্ক্রিন লোড হচ্ছে...";
-                }
-
-            } catch (err) {
-                statusBadge.className = "badge offline";
-                statusText.textContent = "কানেকশন এরর";
-            }
-        }
-
-        // শুরুতেই একবার এবং তারপর প্রতি ১.৫ সেকেন্ডে আপডেট
-        fetchLive();
-        setInterval(fetchLive, 1500);
+        startStream();
+        setInterval(updateTimeStatus, 1000);
     </script>
 </body>
 </html>
